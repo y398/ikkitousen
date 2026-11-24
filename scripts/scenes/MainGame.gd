@@ -328,15 +328,63 @@ func _create_deck_selection_overlay(preferred_first_id: String) -> void:
 	deck_selection_selectors = [sente_selector, gote_selector]
 
 	deck_selection_status_label = Label.new()
-	deck_selection_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	deck_selection_status_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	deck_selection_status_label.custom_minimum_size.x = 500.0
 	deck_selection_status_label.add_theme_font_size_override("font_size", 13)
 	layout.add_child(deck_selection_status_label)
 
+	# 下部ボタン行（タイトルへ戻る／対局開始）
+	var action_row := HBoxContainer.new()
+	action_row.add_theme_constant_override("separation", 12)
+	layout.add_child(action_row)
+
+	var back_title_button := Button.new()
+	back_title_button.text = "← タイトルへ戻る"
+	back_title_button.tooltip_text = "タイトル画面に戻る"
+	back_title_button.custom_minimum_size = Vector2(165, 46)
+	back_title_button.focus_mode = Control.FOCUS_NONE
+	back_title_button.add_theme_font_size_override("font_size", 14)
+
+	var back_style := StyleBoxFlat.new()
+	back_style.bg_color = Color(0.11, 0.14, 0.20)
+	back_style.border_color = Color(0.40, 0.46, 0.58)
+	back_style.set_border_width_all(1)
+	back_style.set_corner_radius_all(6)
+	back_title_button.add_theme_stylebox_override("normal", back_style)
+
+	var back_hover := StyleBoxFlat.new()
+	back_hover.bg_color = Color(0.18, 0.22, 0.30)
+	back_hover.border_color = Color(0.75, 0.82, 0.95)
+	back_hover.set_border_width_all(2)
+	back_hover.set_corner_radius_all(6)
+	back_title_button.add_theme_stylebox_override("hover", back_hover)
+
+	back_title_button.pressed.connect(_return_to_title)
+	action_row.add_child(back_title_button)
+
 	deck_selection_start_button = Button.new()
 	deck_selection_start_button.text = "この設定で対局開始"
+	deck_selection_start_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	deck_selection_start_button.custom_minimum_size = Vector2(0, 46)
+	deck_selection_start_button.focus_mode = Control.FOCUS_NONE
+	deck_selection_start_button.add_theme_font_size_override("font_size", 16)
+
+	var start_style := StyleBoxFlat.new()
+	start_style.bg_color = Color(0.14, 0.22, 0.34)
+	start_style.border_color = Color(0.84, 0.65, 0.30)
+	start_style.set_border_width_all(2)
+	start_style.set_corner_radius_all(6)
+	deck_selection_start_button.add_theme_stylebox_override("normal", start_style)
+
+	var start_hover := StyleBoxFlat.new()
+	start_hover.bg_color = Color(0.20, 0.30, 0.45)
+	start_hover.border_color = Color(1.0, 0.82, 0.45)
+	start_hover.set_border_width_all(2)
+	start_hover.set_corner_radius_all(6)
+	deck_selection_start_button.add_theme_stylebox_override("hover", start_hover)
+
 	deck_selection_start_button.pressed.connect(_on_match_deck_selection_confirmed)
-	layout.add_child(deck_selection_start_button)
+	action_row.add_child(deck_selection_start_button)
 
 	_set_match_mode(true)
 	_on_match_deck_selection_changed(0)
