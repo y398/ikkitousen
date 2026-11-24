@@ -1414,6 +1414,7 @@ func _show_promotion_deck_dialog() -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(520, 360)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.add_child(panel)
 
 	var style := StyleBoxFlat.new()
@@ -1455,7 +1456,9 @@ func _show_promotion_deck_dialog() -> void:
 		my_names.append(str(c.get("name", "?")))
 	var my_content := Label.new()
 	my_content.text = "、".join(my_names) if not my_names.is_empty() else "（成デッキの残りカードはありません）"
-	my_content.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	my_content.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	my_content.custom_minimum_size.x = 460.0
+	my_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	my_content.add_theme_font_size_override("font_size", 14)
 	my_content.add_theme_color_override("font_color", Color(0.85, 0.90, 0.96))
 	my_box.add_child(my_content)
@@ -1477,7 +1480,9 @@ func _show_promotion_deck_dialog() -> void:
 		opp_names.append(str(c.get("name", "?")))
 	var opp_content := Label.new()
 	opp_content.text = "、".join(opp_names) if not opp_names.is_empty() else "（成デッキの残りカードはありません）"
-	opp_content.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	opp_content.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	opp_content.custom_minimum_size.x = 460.0
+	opp_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	opp_content.add_theme_font_size_override("font_size", 14)
 	opp_content.add_theme_color_override("font_color", Color(0.85, 0.90, 0.96))
 	opp_box.add_child(opp_content)
@@ -1522,7 +1527,8 @@ func _show_help_dialog() -> void:
 	backdrop.add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(580, 440)
+	panel.custom_minimum_size = Vector2(600, 480)
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.add_child(panel)
 
 	var style := StyleBoxFlat.new()
@@ -1534,7 +1540,7 @@ func _show_help_dialog() -> void:
 	panel.add_theme_stylebox_override("panel", style)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 14)
+	vbox.add_theme_constant_override("separation", 12)
 	panel.add_child(vbox)
 
 	var title := Label.new()
@@ -1543,6 +1549,17 @@ func _show_help_dialog() -> void:
 	title.add_theme_font_size_override("font_size", 20)
 	title.add_theme_color_override("font_color", Color(0.40, 0.85, 1.0))
 	vbox.add_child(title)
+
+	var sep := HSeparator.new()
+	sep.add_theme_color_override("separator", Color(0.25, 0.30, 0.40))
+	vbox.add_child(sep)
+
+	# 長文でもパネル幅に収まるようスクロールコンテナ内で折り返す
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vbox.add_child(scroll)
 
 	var help_text := Label.new()
 	help_text.text = """【基本操作】
@@ -1558,10 +1575,12 @@ func _show_help_dialog() -> void:
 
 【勝利条件】
 ・相手の「王」を捕獲するか、遠隔攻撃で討ち取ると勝利となります"""
-	help_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help_text.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	help_text.custom_minimum_size.x = 520.0
+	help_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	help_text.add_theme_font_size_override("font_size", 13)
 	help_text.add_theme_color_override("font_color", Color(0.90, 0.93, 0.98))
-	vbox.add_child(help_text)
+	scroll.add_child(help_text)
 
 	var close_btn := Button.new()
 	close_btn.text = "閉じる (Esc)"

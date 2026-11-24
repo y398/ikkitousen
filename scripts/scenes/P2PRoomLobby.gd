@@ -895,6 +895,7 @@ func _show_help_dialog() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	vbox.add_child(scroll)
 
 	var help_text := Label.new()
@@ -923,7 +924,8 @@ func _show_help_dialog() -> void:
 【駒の捕獲とスリーブ（裏面）】
 ・相手の駒を捕獲すると、自分の手札に加わり再利用できます
 ・アナログTCG同様、相手の手札の裏面（スリーブ）を見ることで、奪われた自陣の駒が含まれているか確認できます（自陣スリーブ色のカードが相手の手札に表示されます）"""
-	help_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help_text.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	help_text.custom_minimum_size.x = 500.0
 	help_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	help_text.add_theme_font_size_override("font_size", 13)
 	help_text.add_theme_color_override("font_color", Color(0.90, 0.93, 0.98))
