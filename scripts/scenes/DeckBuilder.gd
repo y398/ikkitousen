@@ -10,6 +10,7 @@ const DeckRules = preload("res://scripts/core/DeckRules.gd")
 const DeckLibrary = preload("res://scripts/core/DeckLibrary.gd")
 const CardTileScript = preload("res://scripts/scenes/DeckCardTile.gd")
 const DropZoneScript = preload("res://scripts/scenes/DeckDropZone.gd")
+const HelpDialog = preload("res://scripts/scenes/HelpDialog.gd")
 
 const DECK_SAVE_PATH := "user://deck_save.json"
 const TITLE_SCENE_PATH := "res://scenes/TitleScreen.tscn"
@@ -1069,97 +1070,17 @@ func _hide_unsaved_dialog() -> void:
 
 # 操作ヘルプダイアログを表示する
 func _show_help_dialog() -> void:
-	if help_dialog_layer != null:
+	if help_dialog_layer != null and is_instance_valid(help_dialog_layer):
 		return
 
-	help_dialog_layer = CanvasLayer.new()
-	help_dialog_layer.layer = 180
-	add_child(help_dialog_layer)
-
-	var backdrop := ColorRect.new()
-	backdrop.color = Color(0.02, 0.03, 0.06, 0.82)
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
-	backdrop.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and ev.pressed:
-			_hide_help_dialog()
-	)
-	help_dialog_layer.add_child(backdrop)
-
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backdrop.add_child(center)
-
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(560, 460)
-	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.08, 0.10, 0.16)
-	panel_style.border_color = Color(0.42, 0.50, 0.65)
-	panel_style.set_border_width_all(2)
-	panel_style.set_corner_radius_all(10)
-	panel_style.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", panel_style)
-	center.add_child(panel)
-
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 12)
-	panel.add_child(vbox)
-
-	var header_hbox := HBoxContainer.new()
-	vbox.add_child(header_hbox)
-
-	var title_lbl := Label.new()
-	title_lbl.text = "デッキ構築 操作ヘルプ＆構築ルール"
-	title_lbl.add_theme_font_size_override("font_size", 18)
-	title_lbl.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
-	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header_hbox.add_child(title_lbl)
-
-	var close_btn := Button.new()
-	close_btn.text = "閉じる (Esc)"
-	close_btn.custom_minimum_size = Vector2(95, 32)
-	close_btn.focus_mode = Control.FOCUS_NONE
-	close_btn.add_theme_font_size_override("font_size", 13)
-	close_btn.pressed.connect(_hide_help_dialog)
-	header_hbox.add_child(close_btn)
-
-	var sep := HSeparator.new()
-	sep.add_theme_color_override("separator", Color(0.25, 0.30, 0.40))
-	vbox.add_child(sep)
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	vbox.add_child(scroll)
-
-	var help_text := Label.new()
-	help_text.text = """【デッキ構築のルール】
-・メインデッキ：ちょうど20枚、デッキコスト合計20以内（兵・壁・罠から編成）
-・成デッキ：ちょうど5枚（成カードから編成）
-・同名カード上限：各カードに設定された最大枚数まで（基本2枚、歩兵など一部例外あり）
-
-【画面の操作方法】
-・カードの追加：左下の所持カード一覧からカードをクリック、または右側のデッキ枠へドラッグ＆ドロップ
-・カードの削除：右側のデッキ内のカードをクリック、または左側の一覧へドラッグ＆ドロップ
-・編集モード切替：「メインデッキ編集」「成デッキ編集」ボタン、または右側ヘッダーの「一覧を表示」ボタンで切替
-・名前の変更：デッキ名を入力後「名前変更」ボタン（または入力欄でEnterキー）
-・デッキの保存：変更後は画面右上の「全デッキを保存」ボタンで保存できます（未保存の変更がある場合は「*」が表示されます）"""
-	help_text.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	help_text.custom_minimum_size.x = 500.0
-	help_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	help_text.add_theme_font_size_override("font_size", 13)
-	help_text.add_theme_color_override("font_color", Color(0.90, 0.93, 0.98))
-	scroll.add_child(help_text)
+	help_dialog_layer = HelpDialog.show_dialog(self, "deck")
+	help_dialog_layer.closed.connect(func(): help_dialog_layer = null)
 
 
 func _hide_help_dialog() -> void:
-	if help_dialog_layer != null:
-		help_dialog_layer.queue_free()
-		help_dialog_layer = null
+	if help_dialog_layer != null and is_instance_valid(help_dialog_layer):
+		help_dialog_layer.call("close")
+	help_dialog_layer = null
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1167,6 +1088,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		if unsaved_dialog_layer != null:
 			_hide_unsaved_dialog()
 			get_viewport().set_input_as_handled()
-		elif help_dialog_layer != null:
+		elif help_dialog_layer != null and is_instance_valid(help_dialog_layer):
 			_hide_help_dialog()
 			get_viewport().set_input_as_handled()

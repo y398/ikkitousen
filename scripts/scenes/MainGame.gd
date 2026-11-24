@@ -17,6 +17,7 @@ const CheckRules = preload("res://scripts/rules/CheckRules.gd")
 const DeckRules = preload("res://scripts/core/DeckRules.gd")
 const DeckLibrary = preload("res://scripts/core/DeckLibrary.gd")
 const PromotionChoiceDialog = preload("res://scripts/scenes/PromotionChoiceDialog.gd")
+const HelpDialog = preload("res://scripts/scenes/HelpDialog.gd")
 const CPUPlayer = preload("res://scripts/ai/CPUPlayer.gd")
 const BoardEvaluator = preload("res://scripts/ai/BoardEvaluator.gd")
 const JP_FONT = preload("res://assets/fonts/NotoSansJP_Bold.tres")
@@ -1552,96 +1553,17 @@ func _hide_promotion_deck_dialog() -> void:
 
 # 操作ヘルプモーダルダイアログを表示する
 func _show_help_dialog() -> void:
-	if help_dialog_layer != null:
+	if help_dialog_layer != null and is_instance_valid(help_dialog_layer):
 		return
 
-	help_dialog_layer = CanvasLayer.new()
-	help_dialog_layer.layer = 180
-	add_child(help_dialog_layer)
-
-	var backdrop := ColorRect.new()
-	backdrop.color = Color(0.02, 0.03, 0.06, 0.82)
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
-	backdrop.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and ev.pressed:
-			_hide_help_dialog()
-	)
-	help_dialog_layer.add_child(backdrop)
-
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	backdrop.add_child(center)
-
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(600, 480)
-	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	center.add_child(panel)
-
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.12, 0.18, 0.98)
-	style.border_color = Color(0.40, 0.70, 1.0)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(24)
-	panel.add_theme_stylebox_override("panel", style)
-
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 12)
-	panel.add_child(vbox)
-
-	var title := Label.new()
-	title.text = "操作方法・対戦ガイド"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", Color(0.40, 0.85, 1.0))
-	vbox.add_child(title)
-
-	var sep := HSeparator.new()
-	sep.add_theme_color_override("separator", Color(0.25, 0.30, 0.40))
-	vbox.add_child(sep)
-
-	# 長文でもパネル幅に収まるようスクロールコンテナ内で折り返す
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	vbox.add_child(scroll)
-
-	var help_text := Label.new()
-	help_text.text = """【基本操作】
-・カード選択／召喚：手札をクリックして選択後、盤面の薄青マスをクリック
-・駒の移動：自分の駒をクリックして選択後、移動可能マスをクリック
-・手番終了：画面右下の「手番終了」ボタン または [Space] キー
-・選択解除：画面右下の「選択解除」ボタン または [Esc] キー
-・文脈アクション：弓手選択時の攻撃 [A] キー、特殊罠選択時の起動 [F] キー
-
-【駒の捕獲とスリーブ（裏面）】
-・相手の駒を捕獲すると、自分の手札に加わり再利用できます
-・アナログTCG同様、相手の手札の裏面（スリーブ）を見ることで、奪われた自陣の駒が含まれているか確認できます（自陣スリーブ色のカードが相手の手札に表示されます）
-
-【勝利条件】
-・相手の「王」を捕獲するか、遠隔攻撃で討ち取ると勝利となります"""
-	help_text.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
-	help_text.custom_minimum_size.x = 520.0
-	help_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	help_text.add_theme_font_size_override("font_size", 13)
-	help_text.add_theme_color_override("font_color", Color(0.90, 0.93, 0.98))
-	scroll.add_child(help_text)
-
-	var close_btn := Button.new()
-	close_btn.text = "閉じる (Esc)"
-	close_btn.custom_minimum_size = Vector2(160, 40)
-	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	close_btn.pressed.connect(_hide_help_dialog)
-	vbox.add_child(close_btn)
+	help_dialog_layer = HelpDialog.show_dialog(self, "game")
+	help_dialog_layer.closed.connect(func(): help_dialog_layer = null)
 
 
 func _hide_help_dialog() -> void:
-	if help_dialog_layer != null:
-		help_dialog_layer.queue_free()
-		help_dialog_layer = null
+	if help_dialog_layer != null and is_instance_valid(help_dialog_layer):
+		help_dialog_layer.call("close")
+	help_dialog_layer = null
 
 
 # 対局ログ全履歴モーダルダイアログを表示する
