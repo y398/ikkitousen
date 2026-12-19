@@ -18,6 +18,9 @@ godot_test_log.txt
 # Test scripts
 tests/
 
+# AI agent local rules
+.gemini/
+
 # OS specific ignores
 .DS_Store
 Thumbs.db
